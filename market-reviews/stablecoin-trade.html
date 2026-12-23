@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="跟着一笔假设的 10 万美元订单，看懂买家付款、支付机构用 USDC 备款、卖家到账及费用核算。附原报告、风险边界与资料来源。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<title>稳定币与外贸结算业务调研（2026-12-23）</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f3b;--text:#293e46;--muted:#586b70;--sea:#106662;--warm:#b6562c;--rule:#dce4e1;--paper:#fff;--tint:#eef6f3;--bar:64px;--type:17px;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+:root[data-size=small]{--type:15px}
+:root[data-size=large]{--type:20px}
+html{scroll-padding-top:calc(var(--bar) + 26px);text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+button,a{touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #d07842;outline-offset:3px}
+::selection{background:#c9e5de;color:#13343c}
+.sr,.skip:not(:focus){position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;top:8px;left:10px;background:var(--paper);padding:12px;z-index:40}
+.shell{width:min(1140px,89%);margin:auto}
+.icon{width:1.22em;height:1.22em;flex:none}
+.toolbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--rule);height:var(--bar)}
+.bar,.brand,.actions,.actions>button,#type,.meta,.meta>*,.title time,.nav-title,footer a{display:flex;align-items:center}
+.bar{height:100%;justify-content:space-between}
+.brand{font-weight:650;font-size:18px;letter-spacing:1.4px;gap:10px}
+.logo{width:34px;height:32px}
+.latin{text-transform:uppercase;color:#64797b;font:600 11px/1.3 "Avenir Next",Arial,sans-serif;letter-spacing:2px;margin-left:6px;padding:2px 0 2px 16px;border-left:1px solid #c9d5d2}
+.actions{gap:16px;font-size:14px;font-weight:500;display:none}
+.js .actions{display:flex}
+.actions button{gap:7px;height:36px;padding:0 12px;border-radius:7px}
+#type{padding-inline:8px}
+#type .font{width:20px;height:20px}
+#type .down{width:13px;height:13px;margin-left:1px}
+.actions button.print,.actions .chapters{border:1px solid #c9d6d5}
+.actions .chapters,.chapters .close,.chapters[aria-expanded=true] .list{display:none}
+.chapters[aria-expanded=true] .close{display:block}
+.sizes{position:relative}
+#type-options{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);border:1px solid var(--rule);padding:5px;background:var(--paper);border-radius:9px;box-shadow:0 6px 24px #183e461b;width:112px}
+#type-options button{display:block;width:100%;height:40px}
+.actions button:hover,.actions [aria-pressed=true],.actions [aria-expanded=true]{color:var(--sea);background:var(--tint)}
+.progress{height:2px;position:absolute;bottom:-1px;inset-inline:0;background:var(--sea);transform:scaleX(0);transform-origin:left}
+.cover{position:relative;background:#f6f6ef;overflow:hidden;border-bottom:1px solid #d7dfd9}
+.cover-inner{height:clamp(267px,23vw,324px);display:flex;align-items:center;position:relative}
+.seascape{position:absolute;bottom:0;height:100%;width:auto;right:calc(50% - 50vw);pointer-events:none}
+.title-box{display:grid;grid-template-columns:auto 1fr;position:relative;align-items:center;gap:23px 0}
+.title{display:contents}
+h1,h2,h3,p,ol{margin:0}
+h1{font:900 clamp(43px,3.95vw,57px)/1.21 var(--serif);letter-spacing:.035em;grid-column:1/-1;color:#102f39}
+h1 span{display:block}
+time,.meta{font-size:14px;font-weight:500;color:#455f64;line-height:1.5;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+time,.meta>*{gap:7px;white-space:nowrap}
+.meta>*:before{content:"";height:13px;width:1px;background:#becac6;margin:0 10px 0 17px}
+.meta .icon,time .icon{color:#38706f}
+.reader{display:grid;grid-template-columns:clamp(206px,18.4vw,240px) minmax(0,1fr);gap:clamp(48px,5vw,80px);padding-top:46px;padding-bottom:50px;align-items:start}
+aside{position:sticky;top:calc(var(--bar) + 24px);max-height:calc(100vh - var(--bar) - 44px);max-height:calc(100dvh - var(--bar) - 44px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b8ccca transparent;overscroll-behavior:contain;border-right:1px solid var(--rule);padding:0 24px 0 0}
+.nav-title{font-size:16px;font-weight:650;letter-spacing:.055em;gap:10px;margin:7px 0 20px 12px}
+.nav-title svg{color:var(--sea);width:19px}
+.nav-list{display:grid;gap:3px}
+.nav-list a{display:flex;align-items:center;gap:13px;border-radius:5px;padding:10px 8px 10px 14px;color:#475d64;font-size:14.5px;line-height:1.5;position:relative}
+.nav-list .num{color:#7b8c90;width:18px;text-align:center;flex:none;font:500 13px/1.4 "SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.num svg{width:17px;height:17px}
+.nav-list a:hover{background:#f5f7f6;color:var(--ink)}
+.nav-list [aria-current]{background:#eaf4f0;color:#115e5a;font-weight:650}
+.nav-list [aria-current] .num{color:inherit}
+.nav-list [aria-current]:before{content:"";position:absolute;inset:7px auto 7px 0;width:3px;border-radius:3px;background:var(--sea)}
+article{max-width:800px;min-width:0;color:var(--text);font-size:var(--type);line-height:1.96;letter-spacing:.015em;overflow-wrap:anywhere;line-break:strict;font-variant-numeric:tabular-nums}
+section+section{margin-top:3.15em;border-top:1px solid var(--rule);padding-top:2.65em}
+h2{color:var(--ink);font:900 1.76em/1.42 var(--serif);letter-spacing:.022em;margin-bottom:.8em;text-wrap:balance}
+#intro h2{display:flex;align-items:center;gap:.52em}
+#intro h2:before{content:"";width:4px;height:.86em;border-radius:1px;background:#c96b37}
+.ord{color:var(--sea)}
+.stamp{display:block;margin-top:.6em;color:var(--muted);font:500 .51em/1.6 var(--sans);letter-spacing:.02em;text-indent:-.48em}
+.value{white-space:nowrap}
+p{margin:0 0 1.08em}
+p:last-child{margin-bottom:0}
+strong,h3{font-weight:650;color:var(--ink)}
+.lead strong{background:linear-gradient(transparent 70%,#f8e8ce 70%)}
+.question{display:block;font-size:1.11em;line-height:1.67;margin-bottom:.33em}
+.topic{margin-top:1.48em}
+.note,.redflag,.scenario,.ending,.flow{margin-block:1.55em;background:#f0f6f4;border-inline-start:3px solid #3f8980;padding:1em 1.23em;border-radius:0 7px 7px 0}
+.note strong,.ending strong{color:#105750}
+.points,.flow ol,.refs{padding:0;list-style:none}
+.points li{display:flex;align-items:baseline;gap:.7em}
+.points li+li,.roles p+p,.modes p+p{margin-top:1em;padding-top:1em;border-top:1px solid var(--rule)}
+.marker{min-width:1.35em;flex:none;font:italic bold 1.35em/1.3 Georgia,serif;color:var(--sea)}
+.first:before{content:"1."}
+.flow{background:#f6f8f6;border:1px solid var(--rule);border-radius:9px;padding:1.18em 1.4em}
+.flow li{position:relative;padding-left:1.6em;line-height:1.6}
+.flow li:before{position:absolute;content:"";width:8px;height:8px;background:var(--sea);border-radius:50%;left:.37em;top:.79em;transform:translate(-50%,-50%)}
+.flow li+li{margin-top:1.12em}
+.arr{position:absolute;top:-1.11em;left:.38em;transform:translateX(-50%) rotate(90deg);font-size:.88em;color:var(--sea)}
+.flow p{margin-top:.95em;padding-top:.88em;border-top:1px solid var(--rule)}
+.modes,.roles{margin-bottom:1.15em}
+.modes strong,.roles strong{color:#0d5b59}
+.scenario{background:#fcf6eb;border-color:#d18a42}
+.scenario strong:first-child{color:#824420}
+.redflag{position:relative;background:#fff4ef;border-color:#bd502b;padding-left:3.05em}
+.redflag .icon{position:absolute;top:1.35em;left:1em;color:#a44220}
+.redflag strong{color:#982d15}
+.refs{counter-reset:reference;font-size:.96em}
+.refs li{counter-increment:reference;position:relative;padding-left:2.45em}
+.refs li:before{content:"[" counter(reference) "]";position:absolute;top:.18em;left:0;color:var(--sea);font:600 .9em/1.75 var(--sans)}
+.refs li+li,.case+.case{margin-top:1.25em;padding-top:1.15em;border-top:1px solid var(--rule)}
+.refs li+li:before{top:1.45em}
+.refs p,.case p{margin:0}
+.citation a{color:var(--sea);text-decoration:underline;text-decoration-color:#86aaa6;text-underline-offset:.24em;overflow-wrap:anywhere;word-break:break-all;letter-spacing:0;font:400 .88em/1.65 var(--sans)}
+.citation a:hover{color:#9a461d;text-decoration-color:currentColor}
+.citation .icon{display:inline-block;width:.98em;height:.98em;margin-left:.32em;vertical-align:-.075em}
+.case{margin-top:1.45em}
+h3{font-size:1.16em;line-height:1.6;margin-bottom:.42em}
+h3 span{color:var(--sea);font-size:.92em}
+.case .citation,.refs .citation{line-height:1.58;margin-top:.45em}
+.sfc a{display:block;margin-top:.5em}
+.pending{color:#824420;background:#fff1d8;font-style:normal}
+footer{margin-top:3em;padding-top:1.3em;border-top:1px solid var(--rule);display:flex;justify-content:flex-end}
+footer a{font-size:.86em;color:var(--sea);gap:.4em;padding:6px 0}
+footer a:hover{text-decoration:underline}
+@media(min-width:1600px){
+ .seascape{right:max(-410px,calc(50% - 50vw));mask-image:linear-gradient(to left,transparent,#000 15%);-webkit-mask-image:linear-gradient(to left,transparent,#000 15%)}
+ .cover-inner{height:clamp(324px,20.4vw,368px)}
+}
+@media(max-width:1120px){
+ .shell{width:91%}
+ .reader{gap:36px;grid-template-columns:194px minmax(0,1fr)}
+ aside{padding-right:15px}
+ .nav-list a{padding-left:9px;font-size:14px;gap:9px}
+ .seascape{height:auto;width:72vw}
+ .cover-inner{height:24.51vw}
+ h1{font-size:4.35vw}
+ .title-box{row-gap:18px}
+}
+
+@media(max-height:760px) and (min-width:921px){
+ .nav-list{gap:1px}
+ .nav-list a{padding-block:7px}
+ .nav-title{margin-bottom:14px}
+}
+@media(max-width:920px){
+ :root{--bar:57px}
+ .shell{width:min(91%,760px)}
+ .reader{display:block;padding-block:34px 40px}
+ .actions .chapters{display:flex}
+ .actions button.print{padding:0 7px;border:0;width:36px;justify-content:center}
+ .print span{display:none}
+ .seascape{right:calc(50% - 50vw);width:74vw}
+ .cover-inner{height:25.18vw}
+ h1{font-size:4.65vw}
+ time,.meta{font-size:13px}
+ .meta>*:before{margin:0 4px 0 11px}
+ .meta>*,time{gap:5px}
+ aside{position:static;border:1px solid var(--rule);padding:10px 14px 14px;margin-bottom:2em;border-radius:9px;max-height:none}
+ .nav-list{grid-template-columns:1fr 1fr}
+ .nav-title{margin-bottom:10px}
+ .js aside{display:none}
+ .js aside.visible{display:block;position:fixed;inset:var(--bar) 0 auto 0;background:white;border:0;z-index:15;padding:14px 5% 24px;max-height:calc(100vh - var(--bar));max-height:calc(100dvh - var(--bar));border-radius:0 0 12px 12px;box-shadow:0 18px 35px #0e2d3c28}
+}
+@media(max-width:680px){
+ :root{--type:16px;--bar:55px}
+ :root[data-size=large]{--type:18.5px}
+ .shell{width:89%}
+ .brand{font-size:16px;gap:6px;letter-spacing:.05em}
+ .brand .logo{width:29px;height:28px}
+ .latin,.actions #type span,.actions #type .down{display:none}
+ .actions{gap:8px}
+ .actions button.print,.actions #type{padding:0;justify-content:center;width:36px;height:40px}
+ .actions button.print svg{width:19px;height:19px}
+ .actions .chapters{height:34px;padding:0 9px;gap:5px}
+ .cover-inner{height:clamp(216px,calc(112px + 34vw),328px);align-items:flex-start}
+ .title-box{margin-top:28px;gap:13px 0}
+ h1{font-size:clamp(23px,6.78vw,36px);letter-spacing:.005em;line-height:1.38}
+ h1 span{display:inline}
+ time,.meta{font-size:12.5px}
+ .meta>*:before{margin:0 7px 0 12px;height:11px}
+ .seascape{width:min(115vw,610px);right:-9vw;mask-image:linear-gradient(transparent,#000 26%);-webkit-mask-image:linear-gradient(transparent,#000 26%)}
+ .reader{padding-top:30px}
+ .nav-list a{font-size:13px;gap:5px;padding:9px}
+ .nav-list .num{font-size:12px;width:16px}
+ .num .icon{width:15px;height:15px}
+ .nav-title{margin-left:8px;font-size:15px}
+ h2{font-size:1.53em;line-height:1.5;margin-bottom:.72em}
+ .stamp{font-size:.56em}
+ .question{font-size:1.09em}
+ article{line-height:1.92;letter-spacing:.01em}
+ section+section{margin-top:2.35em;padding-top:2.05em}
+ .note,.redflag,.scenario,.ending,.flow{padding:.9em 1em}
+ .redflag .icon{display:inline-block;position:static;margin-right:.28em;vertical-align:-.17em}
+ .marker{min-width:1.05em;font-size:1.21em}
+ .points li{gap:.55em}
+ .refs li{padding-left:1.93em}
+ .refs{font-size:1em}
+ .case h3{font-size:1.08em}
+}
+@media screen and (max-width:540px){
+ h2 .subtitle{display:block}
+}
+@media(max-width:375px){
+ .nav-list{grid-template-columns:1fr}
+ .nav-list a{font-size:14px;gap:10px;padding-block:8px}
+ time,.meta{font-size:12px}
+ .meta>*:before{margin:0 4px 0 9px}
+ .actions{gap:4px}
+}
+@media print{
+ @page{margin:17mm 16mm 17mm}
+ :root{--bar:0px;--type:11pt!important}
+ html,body{margin:0;background:white}
+ .toolbar,aside,.skip,footer,.external{display:none!important}
+ .shell{display:block;width:auto;margin:0}
+ .cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .cover-inner{height:44mm;display:flex}
+ .seascape{height:100%;width:auto;right:0;mask-image:none;-webkit-mask-image:none}
+ .title-box{margin:0;align-self:center;row-gap:10pt}
+ h1{font-size:23pt}
+ h1 span{display:block}
+ time,.meta{font-size:9pt}
+ .meta>*:before{margin:0 2pt 0 7pt}
+ .reader{padding:6mm 0 0}
+ article{max-width:none;line-height:1.75}
+ section+section{margin-top:1.7em;padding-top:1.5em}
+ h2{font-size:1.5em;margin-bottom:.5em}
+ h2,h3,.question,.refs li p:first-child{break-after:avoid}
+ .topic{margin-top:.9em}
+ .note,.scenario,.redflag,.flow,.refs li,.points li,.case,.ending,.roles p,.modes p{break-inside:avoid}
+ p{widows:3;orphans:3;margin-bottom:.7em}
+ .citation{break-before:avoid}
+ .citation a{color:#174b4c}
+}
+#order>h2{padding-inline-start:.55em;position:relative}
+#order>h2:before{content:"";position:absolute;inset:.28em auto auto 0;width:4px;height:.86em;border-radius:1px;background:#c96b37}
+#order a{color:var(--sea);text-decoration:underline;text-decoration-color:#83aaa3;text-underline-offset:.2em}
+#order a:hover{color:#9a461d}
+#order h3{font-size:1.22em;margin-top:1.5em;text-wrap:pretty}
+.deal{margin-block:1.3em 1.65em;padding:1.1em 1.35em;background:#f0f6f4;border:1px solid #d6e6e1;border-radius:10px;break-inside:avoid}
+.deal-head,.math div{display:flex;justify-content:space-between;align-items:baseline;gap:.75em}
+.deal-head span,.deal p,.evidence{font-size:.86em;color:#465f62;line-height:1.8}
+.figures{display:grid;grid-template-columns:1fr 1fr 1fr;margin:1.05em 0 .9em;border-bottom:1px solid #cedfda;padding-bottom:1em}
+.figures div+div{border-left:1px solid #cedfda;padding-left:1.4em}
+.figures dt{font-size:.9em;color:#395756;line-height:1.4}
+.figures dd{margin:6px 0 0;color:#164e50;font:600 1.86em/1.15 "Avenir Next",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.figures div:last-child dd{color:#a04c24}
+.journey{padding:0;margin:1.1em 0 1.5em;list-style:none;counter-reset:step}
+.journey li{counter-increment:step;padding:0 0 1.25em 2.75em;position:relative}
+.journey li:last-child{padding-bottom:0}
+.journey li:not(:last-child):before{content:"";position:absolute;top:1.7em;left:.92em;bottom:-.35em;border-left:1px solid #b2d2cc}
+.journey li:after{content:counter(step);position:absolute;left:0;top:.02em;font:600 1em/1.85 "Avenir Next",Arial,sans-serif;text-align:center;color:var(--sea);background:#e7f3ef;width:1.85em;height:1.85em;border-radius:50%}
+.journey h4{font-size:1.06em;color:var(--ink);margin:0 0 .25em;line-height:1.8;font-weight:650;break-after:avoid}
+.journey p{margin-bottom:.6em}
+.journey p:last-child{margin-bottom:0}
+.why{padding:.65em 1em;border-left:2px solid #d18a42;background:#fcf6eb;font-size:.95em}
+.margin-box{margin:1.6em 0 1.15em}
+.math{margin:.95em 0 1.1em}
+.math div{border-top:1px solid var(--rule);padding:.45em .8em;font-size:.93em}
+.math dd{margin:0;white-space:nowrap;font-weight:600}
+.math div:last-child{color:#115750;background:var(--tint);font-weight:600}
+.evidence{margin-bottom:0}
+#intro:before{content:"原报告";display:block;letter-spacing:.16em;color:var(--sea);font-weight:650;font-size:.79em;margin-bottom:.8em}
+@media(max-width:680px){
+ .deal{padding:.95em}
+ .figures{grid-template-columns:1fr 1fr .95fr}
+ .figures div+div{padding-left:.66em}
+ .figures dd{font-size:clamp(17px,4.85vw,24px)}
+ .figures dt{font-size:clamp(12px,3.15vw,15px)}
+ .deal-head{flex-wrap:wrap;gap:.1em .5em}
+ .deal-head span{font-size:.79em}
+ .journey li{padding-inline-start:2.15em}
+ .journey li:after{font-size:.86em;top:.16em}
+ .journey li:not(:last-child):before{left:.78em}
+ .math div{padding-inline:.35em}
+ .nav-list a:first-child{grid-column:1/-1}
+}
+@media(min-width:420px) and (max-width:540px){#order h2 .subtitle{display:inline-block}}
+@media(max-width:370px){
+ .figures{display:block;margin:.6em 0;padding-bottom:.55em}
+ .figures div,.figures div+div{padding:.26em 0;border:none;display:flex;justify-content:space-between;align-items:baseline}
+ .figures dd{margin:0}
+ .figures dt{font-size:.89em}
+}
+@media print{
+ #order h3{margin-top:1em}
+ .journey li,.math,.margin-box,.evidence{break-inside:avoid}
+ #intro{break-before:page;border-top:0;margin:0;padding:0}
+ .figures dd{font-size:1.45em}
+ .deal,.math,.journey li:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#order">跳到正文</a>
+<header class="toolbar">
+ <div class="shell bar">
+  <a class="brand" href="#top"><svg class="logo" viewBox="0 0 38 34" width="38" height="34" aria-hidden="true"><path fill="#124c54" d="M2 7.5 15.7 12v17.5L2 25zM18.2 12 33 7v17.5l-14.8 5z"/><path fill="#408383" d="M5 2.5 17 7l13-4.5v3L17 10 5 5.5z"/><path fill="#cc683a" d="m26 9.4 4-1.4v10l-2-1-2 2.3z"/></svg><span>调研报告</span><span class="latin" lang="en">Research Report</span></a>
+  <div class="actions">
+   <div class="sizes">
+    <button id="type" type="button" aria-expanded="false" aria-controls="type-options" aria-label="调整正文字号"><svg class="icon font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.6 18 5.8-13 5.5 13M3.8 13h7M21.5 18v-7.6m0 4c0 2.1-1.3 3.8-3.2 3.8s-3.3-1.7-3.3-3.8 1.4-3.9 3.3-3.9 3.2 1.8 3.2 3.9Z"/></svg><span>字号</span><svg class="icon down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2" d="m6 9 6 6 6-6"/></svg></button>
+    <div id="type-options" hidden role="group" aria-label="正文字号">
+     <button type="button" data-size="small" aria-pressed="false">较小</button><button type="button" data-size="normal" aria-pressed="true">标准</button><button type="button" data-size="large" aria-pressed="false">较大</button>
+    </div>
+   </div>
+   <button class="print" type="button" aria-label="打印或存为 PDF" title="打印或存为 PDF"><svg class="icon print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 8V3h11.2v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7zM17 11h1"/></svg><span>打印 / PDF</span></button>
+   <button class="chapters" type="button" aria-expanded="false" aria-controls="nav" aria-label="章节目录"><svg class="icon list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path stroke-width="2.6" d="M3.5 6h.4M3.5 12h.4M3.5 18h.4"/></svg><svg class="icon close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>目录</button>
+  </div>
+ </div>
+ <div class="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <div class="cover">
+  <div class="shell cover-inner">
+   <svg class="seascape" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 320" fill="none" preserveAspectRatio="xMidYMax meet">
+<defs>
+ <linearGradient id="air" x2="0" y2="1"><stop stop-color="#dcebea"/><stop offset=".63" stop-color="#fbf1dc"/><stop offset="1" stop-color="#eee4cd"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#96bbba"/><stop offset=".4" stop-color="#c2d6cf"/><stop offset="1" stop-color="#99bdbd"/></linearGradient>
+ <linearGradient id="mist"><stop stop-color="#f6f6ef"/><stop offset=".18" stop-color="#f6f6ef" stop-opacity=".94"/><stop offset=".42" stop-color="#f6f6ef" stop-opacity=".1"/><stop offset=".64" stop-color="#f6f6ef" stop-opacity="0"/></linearGradient>
+ <linearGradient id="steel" x2=".1" y2="1"><stop stop-color="#234650"/><stop offset="1" stop-color="#092e3d"/></linearGradient>
+ <pattern id="ribs" width="3.3" height="18" patternUnits="userSpaceOnUse"><path d="M1 0v18" stroke="#102732" stroke-opacity=".28" stroke-width="1.1"/><path d="M2 0v18" stroke="#fffcdc" stroke-opacity=".22" stroke-width=".65"/></pattern>
+ <pattern id="bridge-windows" width="5.4" height="4" patternUnits="userSpaceOnUse"><path d="M1 0v4" stroke="#153c4a" stroke-width="3.5"/></pattern>
+ <pattern id="ripple" width="83" height="9" patternUnits="userSpaceOnUse"><path d="M3 1h16m18 1h35m-48 2h28m8 1h15M0 7h26m26 0h8" stroke="#fdfae9" opacity=".4"/><path d="M14 3h11m21 3h19M8 6h19" stroke="#27535a" opacity=".25" stroke-width=".6"/></pattern>
+ <g id="cargo"><rect width="41.3" height="17" rx=".5"/><rect x="1" y="1" width="39" height="15" fill="url(#ribs)"/><path d="M.4.4h40.4M.6.5v16" stroke="#fff9e3" stroke-opacity=".48" stroke-width=".8"/><path d="M.5 16.6h40.4V.8" stroke="#122e39" stroke-opacity=".7" stroke-width="1.1"/><path d="M3 4h4" stroke="#fbf3df" opacity=".66" stroke-width="1.8"/></g>
+ <g id="dock" stroke="currentColor" stroke-linejoin="round">
+  <path d="M0 0 12-96M56 0 44-96M8-68h40M-5-96h67m-139 0H27" stroke-width="4.3"/>
+  <path d="M6 0 19-94h18L49 0M14-67l30 37M42-67 9-27M-76-100H62M16-100v-51h7v51M11-143h19M9-75h39" stroke-width="2.1"/>
+  <path d="m-76-100 92-48 45 48m-102 0 57-48 19 48m-35 0 16-48M24-152v30l-8-12 8-10m-77 47v55h7v-55m-1 0v25l-5 27M13-88l30 15v-19M11-76l30-13M10-69h38" stroke-width="1.1"/>
+  <path fill="currentColor" d="M-58-44h17v4h-17zM-2-7H9v7H-2zm48 0h13v7H46zm-60-98H-4v5h-10zm46-4h24v10H32zM3-88h8v-9H3zm10-69h13v6H13z"/>
+  <path d="M19-157v-10M-69-101l80-4h44m-15 0v-8h9v8"/>
+ </g>
+ <g id="gull" stroke="#214453" stroke-width="1.7" stroke-linecap="round"><path d="M-10-3c4 0 7 1 10 4 2-3 5-6 10-6"/></g>
+ <g id="vessel">
+  <path d="m-1 211 3-4h29v5h345v-5h46v6l25 1-3 6-14 8-20 26H51L19 229Z" fill="url(#steel)"/>
+  <path d="m36 242 373-2 22-12-16 23H50Z" fill="#132f38"/>
+  <path d="M39 246h379l-7 9H50Z" fill="#a64a2b"/><path d="M45 250h368" stroke="#dc7141" stroke-width="2.5"/>
+  <path d="m0 212 34 4 48 2h309l49-2M62 241h336" stroke="#689293" stroke-width="1" opacity=".45"/>
+  <path d="M14 216h11m3 0h5m3 0h5m20 6h5m3 0h6m237 0h16m91-2h6M18 220h5" stroke="#d7ddcc" stroke-width="1.3"/>
+  <circle cx="34" cy="225" r="2.5" fill="#899f99"/><circle cx="34" cy="225" r="1.6" fill="#142c33"/>
+  <path d="M13 207v-33m-5 9h10m-11 6h10m-4-10 20 28m-20-23-8 23m2-5h22m-22 2h19M425 214V188m-5 6h10m-5-4 11 23" stroke="#1f3e40" stroke-width="1"/>
+  <path d="M13 174h9l-2 2 2 2h-9zm413 16 9-1-2 3 2 2-9 1z" fill="#c65c2d"/>
+  <path fill="#0f3540" d="M30 210v-20h19v-17h41v-20h85v-17h84v18h47v14h59v43Z"/>
+  <use href="#cargo" x="31" y="190" fill="#e5dfcb"/><use href="#cargo" x="73" y="190" fill="#a3462e"/><use href="#cargo" x="115" y="190" fill="#e5dfcb"/><use href="#cargo" x="157" y="190" fill="#347379"/><use href="#cargo" x="199" y="190" fill="#88a6a1"/><use href="#cargo" x="241" y="190" fill="#225766"/><use href="#cargo" x="283" y="190" fill="#347379"/><use href="#cargo" x="48" y="172" fill="#347379"/><use href="#cargo" x="90" y="172" fill="#d57344"/><use href="#cargo" x="132" y="172" fill="#225766"/><use href="#cargo" x="174" y="172" fill="#347379"/><use href="#cargo" x="216" y="172" fill="#d57344"/><use href="#cargo" x="258" y="172" fill="#d57344"/><use href="#cargo" x="300" y="172" fill="#225766"/><use href="#cargo" x="90" y="154" fill="#d57344"/><use href="#cargo" x="132" y="154" fill="#225766"/><use href="#cargo" x="174" y="154" fill="#f19b57"/><use href="#cargo" x="216" y="154" fill="#e5dfcb"/><use href="#cargo" x="258" y="154" fill="#88a6a1"/><use href="#cargo" x="300" y="154" fill="#225766"/><use href="#cargo" x="174" y="136" fill="#347379"/><use href="#cargo" x="216" y="136" fill="#d57344"/>
+  <path d="M47 168h268m-247 22v21m84-20v20m84-20v20" stroke="#253f41" stroke-width="1.4"/>
+  <path d="M325 204v-39h10v-31h-8l-3-15 57 1-2 14h-10v32h10v43h-54Z" fill="#f6efdb"/>
+  <path d="M355 132h14v37h10v39h-18l-1-41h-5ZM354 122h26v10h-26Z" fill="#96b4b4"/>
+  <path d="M326 119h54v6h-54Z" fill="url(#bridge-windows)"/>
+  <path d="M322 118h60m-55 12h50m-45 13h40m-40 10h40m-40 9h40m-44 10h51" stroke="#355966" stroke-width="1.35"/>
+  <path d="M337 139h3m3 0h3m4 0h3m-16 10h3m3 0h3m4 0h3m-16 10h3m3 0h3m4 0h3m-16 10h3m3 0h3m4 0h3" stroke="#163b4e" stroke-width="2.5"/>
+  <path d="M347 117V86m-7 9h14m-19 8h27m-29 6h29m-11 7-4-22-6 22m27 0V99m6 16v-10m-46 12v-14m-6 12h58" stroke="#2b525e" stroke-width="1.3"/>
+  <circle cx="334" cy="109" r="3.2" fill="#fef6dc"/><circle cx="367" cy="104" r="3" fill="#fbf8e4"/>
+  <path d="M375 175v-38h17l4 38Z" fill="#233843"/><path d="M375 146h18l1 15h-19Z" fill="#c95e30"/><path d="M380 136v-4m7 4v-4" stroke="#152e35" stroke-width="4"/>
+  <path d="M356 180h46v20h-46z" fill="#4b8085"/><path d="M359 182h38v4h-38z" fill="#dae2d6"/>
+  <path d="M347 180h12l6 5-6 5h-12l-6-5z" fill="#f58935"/>
+  <use href="#cargo" x="300" y="190" fill="#225766"/><use href="#cargo" x="342" y="190" fill="#e5dfcb"/><use href="#cargo" x="384" y="190" fill="#347379"/><use href="#cargo" x="300" y="172" fill="#e5dfcb"/><use href="#cargo" x="384" y="172" fill="#d57344"/>
+  <path d="M22 210h405m-401-6h403" stroke="#173641" stroke-width="1.4"/>
+  <path d="M28 207h400" stroke="#254d54" stroke-dasharray="1 5" stroke-width="6"/>
+ </g>
+</defs>
+<path d="M0 0H940V320H0Z" fill="url(#air)"/>
+<circle cx="464" cy="100" r="46" fill="#efa25f"/>
+<g fill="#fff9ea" opacity=".8"><path d="m364 102 65-2 30 2zm111-18 57-3 63 3zm-194 50 87-5 91 4zm195-12 25-2 12-3 48 4zm235-53 59-3 116 3zm-143-29 49-2 45 2z"/><path d="M251 88h120l-53-3-32 2zm165 24h54l-12 1h-42zM578 93h115l-43-3-23 2z"/></g>
+<path d="M0 164 110 138 144 162 191 160 242 152 287 169 310 168 351 183 402 165 433 174 491 162 534 166 575 151 599 148 625 153 660 146 731 136 755 135 801 154 851 147 907 127 940 119V240H0Z" fill="#a5bdb7" opacity=".52"/>
+<path d="M0 181 146 167 205 182 254 180 285 183 314 194 384 183 442 194 610 173 696 158 738 161 769 164 794 168 849 152 890 148 923 151 940 149V235H0Z" fill="#85a6a7" opacity=".59"/>
+<g fill="#70939a" opacity=".58"><path d="M130 220v-12h22v-16h13v-7h5v7h5v15h11v-34h19v-6h7v19h10v12h4v-37h5v-7h3v7h4v44h13v-21h7v-13h8v12h11v15h17v-34h16v-3h5v31h8v-17h14v38h20v-17h12v16h34v12H130z"/>
+<path d="M550 212v-26h38v-15h22v-32h13v24h6v-15h18v12h23v28h10v-64h17v28h6v-14h16v24h20v-10h15v-23h8v-12h6v45h36v-15h17v-5h15v29h38v-44h8v-9h6v54h25v-30h9v-18h17v100H550Z"/></g>
+<g color="#61878b" opacity=".7"><use href="#dock" transform="translate(318 223) scale(.48)"/><use href="#dock" transform="translate(371 223) scale(.55)"/><use href="#dock" transform="translate(274 222) scale(.4)"/><use href="#dock" transform="translate(247 222) scale(.36)"/></g>
+<g color="#507a80"><use href="#dock" transform="translate(695 218) scale(.88)"/><use href="#dock" transform="translate(765 222) scale(1.04)"/></g>
+<use href="#dock" transform="translate(852 226) scale(1.24)" color="#305963"/>
+<path d="M0 214h940v19H0Z" fill="#739799"/>
+<path fill="#385f68" d="M195 222h69v-4h39v5h42v-3h64v-7h335v-14h24v6h35v-12h37v6h60v-5h40v40H195z"/>
+<path d="M799 208h37m19-3h40m-70 10h51m12 0h43m-190-6h38" stroke-width="9" stroke="#a96843"/>
+<path d="M769 220h54m-23-9h22m55 10h45" stroke-width="10" stroke="#79918a"/>
+<path d="M0 229h940v91H0Z" fill="url(#water)"/>
+<path d="M274 230h666v90H274Z" fill="url(#ripple)"/>
+<path d="M708 230h232l-15 5-51 2 18 3-37 2-65-5-59 2ZM315 251l484-8-11 14-35 5-198 5 73 5-155 1-59-8-55 1Z" fill="#48747c" opacity=".38"/>
+<g stroke-width="1.25" stroke-linecap="round"><path d="M651.8 254.6h9.9M486.6 287.3h13.2M412 302.6h43.1M774.6 250.6h12.6M232 294.1h25.7M605.2 300h26.9M747.6 266.9h6.6M229.5 299.7h14.7M496.9 263h21.4M604 252.4h19.1M591.4 285.1h11.5M498.2 269.2h9.3M213.3 282.9h30.1M800.4 289h24M450.7 309h41.7M164 313.5h29M788.9 271.7h22.8M280.9 295.3h31.6M283.5 291.5h16.7M318.3 266.4h8.5M482.4 316.1h12.4M746 250.4h24.7M424.6 265.3h22.3M469.8 308h17.5M798.6 319.5h8.2M675.2 261.5h9.8M743.4 310.6h12.4M238.8 315.9h40.9M520.2 282.3h25.4M482.1 315.2h3.4M407.1 301.7h18M157.4 311.6h30.9M232.6 303.9h38M533.3 290.3h13.8M397.3 319.9h43.8M884.3 302.9h17.6M692.7 289.8h18.8M531.4 314.7h11.1M552.1 257.7h18.4M301.4 263.9h14.4M229.1 285h8.9M533 273.4h6M200.4 312.7h43.1M681 283.2h17.5M304.9 282.3h15.6M408.3 278.2h33.8M366 255.8h17.8M614.9 308.5h9M885.2 313.9h3.4M572.9 254.5h6M556.8 297.6h23.6M710.9 261.4h8.2M624.4 266.9h6.7M619.2 291h30.3M501.4 301.5h6.9M712.2 316h35M800.5 275.3h28.3M473.3 283.3h3.3M558.2 270.6h15M475.8 299.2h22.3M328 310h40.3M856.6 297.6h8.9M696.7 282.2h30.2M428.6 283.2h19.3M252.2 313.3h15.7M831.2 298.8h15.3M216.5 279.5h10.9M303.5 265.1h16.8M603.7 250.3h15.2M815.2 293.5h7.3M377.8 266.1h13.3M829.4 271.9h31.9M551.2 309.1h35M632.8 264.3h7.7M180.6 301.9h16.3M517.3 300.5h6M504.3 282.5h24.1M387.3 260.3h28.7M707.9 310.6h26.2M388.5 290.8h21.7" stroke="#46797e" opacity=".57"/><path d="M690.8 297.6h5.2M184.9 290h32.8M796.3 289.1h17.8M894.4 304.7h17.8M252 259.8h8.6M694.8 254h17.2M448.6 271.4h19.1M409.4 296.6h34.7M695.1 302.4h19.8M261.3 310.3h28.3M762.9 287.9h11.9M917.1 318.6h17.8M449.6 296.1h34.6M571.5 287.8h35.6M393.4 289.5h32.8M830.1 269.1h26.4M343.9 250.7h19.5M708.5 284.2h32.8M713.5 254.8h4.8M270.5 313.6h41.5M767.7 258h26.7M568.5 253.3h18M798.4 306.6h15.4M667.8 276h24.4M763.5 310.3h12.5M354.8 303.8h31.2M288.2 272.3h6.3M793.6 275.7h21.8M193.4 287.9h17M304.9 313.1h13.2M569.9 316.2h37.8M327.5 293.9h13.5M659.3 286.1h20M837.9 294.6h14M684.2 278h33M655.2 276.6h30.9M515.9 260.8h12.5M702 277.5h31.6M858.7 300.8h33.4M505.8 318h41.2M484.6 255.6h24.7M595.6 262.7h20.5M809.4 256.4h11.3M554.6 304.8h11.3M389.9 267.3h26.5M441.9 246.3h20.8M571.5 252.2h25.1M435.1 278.3h23.7M640.9 272.2h13.1M452.1 288.7h23.7M447.6 251.4h4.1M788.5 261h17.3M833.8 315.2h13.1M920.1 319.6h46.7M749.3 253.7h24.5M503.4 312.8h32.1M587.2 250.9h12.9M412.5 317.2h20.8M777.2 302.7h30M199.6 309.4h15.8M338.5 290.5h4.6M510.3 261.8h9.9M466.7 270.7h5.7M602.3 253.9h24.1M787.2 265.6h9" stroke="#fffbea" opacity=".69"/><path d="M437.3 311.7h18.8M478.9 232.3h19.8M435.7 284.2h36.2M519 285.5h20.6M518.1 304h8.9M486.5 272.1h5.5M511.4 252.8h19M447.5 315.6h31.5M436.8 284.2h19.2M445.5 259.1h20.9M409 273.5h12M456.7 243.3h27.3M401.9 289.9h28.5M425.6 250.2h12.5M436.1 238.5h19.5M445.6 269.7h27.4M432.1 251.8h13.8M411.5 270.5h35.5M416.6 287.2h43.4M512.4 314.8h5.9M486.2 244.5h3.3M417.1 301.4h47.9M436 317.2h48.8M440 267.8h30.9M491 277.4h33.5M449.1 267.1h30M471.6 247.5h20M431.4 269.7h32.8M491.7 279.5h18.6M452.3 264.5h18.8M500.6 276.7h7.2M504 301.8h3.9M493.1 234h9.1M448.3 236h7.8M463.1 249.4h10.8" stroke="#ffdf9c" opacity=".75"/></g>
+<use href="#vessel" transform="translate(317 8) scale(1.02 1)"/>
+<path d="m337 259 26 2 10 4H322l27-2-48-1zM717 264l16-4 42-3 43 1-23 2 81 2-69 2-44-1-45 3z" fill="#f9f8e6" opacity=".89"/>
+<path d="M344 261h-54m46 5h100m-117 7h-24m137-8h118m28-1h153m44 0h48m-17 3h91m-15-9h48m-121-4h42m-57 15h46M321 255h24m1 2h11" stroke="#fffcf1" stroke-width="1.4"/>
+<g><use href="#gull" transform="translate(359 79) rotate(9) scale(.87)"/><use href="#gull" transform="translate(325 99) rotate(-11) scale(.55)"/><use href="#gull" transform="translate(392 65) rotate(-7) scale(.52)"/><use href="#gull" transform="translate(553 115) rotate(13) scale(.69)"/><use href="#gull" transform="translate(578 105) rotate(-5) scale(.49)"/></g>
+<path d="M0 0H940V320H0Z" fill="url(#mist)"/>
+</svg>
+   <div class="title-box">
+    <div class="title" data-p="0"><h1>稳定币与外贸结算<span>业务调研</span></h1><time datetime="2026-12-23"><svg class="icon calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.4"/><path d="M7.5 3v4m9-4v4M4 10h16M8 14h2M14 14h2M8 17h2"/></svg><span class="sr">（</span>2026-12-23<span class="sr">）</span></time></div>
+    <div class="meta"><span><svg class="icon book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3.5-.9 6-.1 9 1.8C15 4.9 17.5 4.1 21 5v14c-3.1-.6-6-.1-9 1.7-3-1.8-5.9-2.3-9-1.7zM12 7v13"/></svg>11 章</span><span><svg class="icon link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 13.9 4-4m-2.6-3.2 2-2a4.5 4.5 0 0 1 6.3 6.4l-3.1 3.1a4.6 4.6 0 0 1-6.5 0m2.5 3.1-2 2a4.5 4.5 0 0 1-6.4-6.4l3.1-3.1a4.6 4.6 0 0 1 6.5 0"/></svg>10 条来源</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="shell reader">
+  <aside id="nav">
+   <nav aria-label="报告目录">
+    <div class="nav-title"><svg class="icon list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path stroke-width="2.6" d="M3.5 6h.4M3.5 12h.4M3.5 18h.4"/></svg>报告目录</div>
+    <div class="nav-list"><a href="#order" aria-current="location"><span class="num"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 16 2-6 6-2-2 6z"/></svg></span>看懂一笔订单</a>
+<a href="#intro"><span class="num"><svg class="icon book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3.5-.9 6-.1 9 1.8C15 4.9 17.5 4.1 21 5v14c-3.1-.6-6-.1-9 1.7-3-1.8-5.9-2.3-9-1.7zM12 7v13"/></svg></span>先用大白话说</a>
+<a href="#conclusions"><span class="num">01</span>先说结论</a>
+<a href="#trade"><span class="num">02</span>外贸链路</a>
+<a href="#models"><span class="num">03</span>两种模式</a>
+<a href="#exchange"><span class="num">04</span>汇率和国际环境</a>
+<a href="#earnings"><span class="num">05</span>钱怎么赚，怎么算</a>
+<a href="#risks"><span class="num">06</span>风险与尽调清单</a>
+<a href="#validation"><span class="num">07</span>低成本验证</a>
+<a href="#sources"><span class="num">08</span>主要资料</a>
+<a href="#cases"><span class="num">09</span>真实案例</a>
+<a href="#roles"><span class="num">10</span>业务角色与分工</a>
+<a href="#quotes"><span class="num">11</span>实际报价核验</a></div>
+   </nav>
+  </aside>
+  <article aria-label="稳定币与外贸结算业务调研"><section id="order" aria-labelledby="title-order">
+<h2 id="title-order">一笔货款，<span class="subtitle">稳定币用在哪一步？</span></h2>
+<p data-read class="lead">假设境外两家公司做了一笔灯具生意。周五傍晚，买家要付清货款。卖家说，账户里收到 <strong>10 万美元</strong>才放货。买家手里有美元，卖家也只想收美元，为什么中间会用到稳定币？</p>
+<p data-read>关键在支付机构。它接到买家的付款指令时，可能还得先往境外付款网络里补足可用资金。银行当天的转账窗口已经关了，怎么办？在支持这项服务的地区，<strong>符合条件的机构可以用美元稳定币 USDC 备款，再由付款网络向卖家支付法币。</strong>这笔生意里，买卖双方都可以不用钱包。</p>
+<div class="deal" data-read>
+<div class="deal-head"><strong>这笔订单的收支</strong><span>假设示例 · 单位为美元</span></div>
+<dl class="figures">
+<div><dt>买家共付</dt><dd>100,350</dd></div>
+<div><dt>卖家实收</dt><dd>100,000</dd></div>
+<div><dt>支付机构收费</dt><dd>350</dd></div>
+</dl>
+<p>假设买卖双方和服务机构均在允许该业务的境外地区，银行接受这条路径。双方约定用美元结算，买家另付全部服务费，无额外扣费或换汇。费率沿用<a href="#earnings">第五章的测算假设</a>，只作演示，未使用真实客户订单或机构报价。</p>
+</div>
+<h3>从签合同到放货，谁在做什么？</h3>
+<ol class="journey" role="list">
+<li data-read><h4>买家下单，卖家约定放货条件</h4><p>买家订购 1,000 套灯具，单价 100 美元。合同和发票上列明货款、收款公司及银行账户。对卖家来说，能否按时放货，取决于哪天能查到足额、可用的银行入账。</p></li>
+<li data-read><h4>买家问价，支付机构核验后接单</h4><p>买家拿同一张发票向银行和获准的支付机构询价，要求都按“卖家净收 10 万美元”报价。假设买家选择了收取 350 美元服务费的机构。机构核验双方身份、交易背景和资金来源，确认服务范围、预计到账时间及退回规则。买家按合同向该机构指定的收款账户支付 100,350 美元。</p></li>
+<li data-read><h4>支付机构用 USDC 补足付款额度</h4><p>假设机构的美元付款余额不足，但它已经持有合规取得的 USDC。机构通过支持这项服务的合作方，用 USDC 为付款网络补款。网络确认后，机构可动用的美元余额相应增加，再从这笔余额中安排付款。机构可以为多笔订单一起备款，买家的 10 万美元不必逐笔换成币。</p>
+<p class="why"><strong>这一步能省什么？</strong>如果耽误时间的是机构补款，它可能少等一个银行转账窗口。如果钱早已备好，或者卡在收款行审核，用稳定币也未必能让卖家早点放货。还得算上取得及持有 USDC 的成本、价格偏离美元和赎回风险。</p></li>
+<li data-read><h4>卖家查到入账，货代据指令放货</h4><p>支付机构通过付款网络向卖家的银行账户付出 10 万美元。卖家核对入账金额、付款信息和发票号，确认款项可用后通知货代放货。双方用订单号、付款回单、银行流水和物流单据完成对账。</p>
+<p><strong>如果只看到了链上转账记录呢？</strong>卖家仍按合同等待银行入账。由签约支付机构凭付款编号追查处理状态。若收款行拒收，双方按事先约定确认谁处理退款、退到哪里、谁承担费用。</p></li>
+</ol>
+<div class="margin-box" data-read>
+<h3>收了 350 美元，最后能留下多少？</h3>
+<p>10 万美元是卖家的货款。假设支付机构按货款的 0.35% 收费，变动成本占 0.15%，按 0.02% 计入预期损失，单笔账如下。</p>
+<dl class="math">
+<div><dt>买家支付的服务费</dt><dd>350 美元</dd></div>
+<div><dt>银行、支付网络、备款等变动成本</dt><dd>−150 美元</dd></div>
+<div><dt>按长期平均估计的损失</dt><dd>−20 美元</dd></div>
+<div><dt>本单可用于覆盖固定成本的金额</dt><dd>180 美元</dd></div>
+</dl>
+<p>如果一个月做 100 笔同样的订单，处理量达到 1,000 万美元，合计贡献 18,000 美元。再扣除 25,000 美元固定成本，<strong>当月税前仍亏 7,000 美元。</strong>这里算的是支付机构的账。介绍客户的人能否收费、能拿多少，要另看当地规定和合作合同。</p>
+</div>
+<h3 data-read>还没想好做哪一环，第一步怎么走？</h3>
+<p data-read>先请一家外贸企业拿一笔脱敏的历史订单，按时间排出买家付款、机构备款、收款行入账和卖家放货四个节点。机构内部时间拿不到，就标为未知。可以这样问卖家，<strong>“上次货等了两天，到底是钱没到，还是钱到了却找不到对应的订单？”</strong></p>
+<p data-read>如果问题出在备款，向有资格的机构索取同一笔业务采用普通银行路径和稳定币备款的书面方案，比较卖家净到账、最晚到账时间、全费用和退款责任。能否经营收付、兑换、托管或介绍业务，须按每个地区和实际活动单独核实。</p>
+<p data-read>如果问题出在对账，可以先用脱敏样本做一张订单、发票、银行回款对应表，标出少付、重复付款和无法匹配的记录。让客户试用后，问他们愿不愿意为节省的人工和时间付项目费或订阅费。这样就能先验证需求，无需经手客户的钱或币。</p>
+<p data-read class="note"><strong>如果业务涉及中国内地</strong>，不要把上面的境外示例套用到内地。境内法币与虚拟货币兑换、为虚拟货币交易提供信息中介和定价等业务被严格禁止。不得通过境外机构非法向境内主体提供相关服务。真实外贸收付款应先向经办银行核实可用的法币路径和单证要求。<a href="#sources">查看八部门通知及相关资料</a></p>
+<p class="evidence" data-read>示例依据　<a href="https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.21696.html" target="_blank" rel="noopener noreferrer">Visa 备款机制说明（2025-09-30）</a>解释了机构如何用稳定币备款、收款方如何收法币。<a href="#cases">第九章的 Visa 与 Inyo 公告（2026-10-15）</a>确认了符合条件的机构可使用 USDC 备款。两份资料均不证明这笔灯具订单实际发生，也没有承诺本例的费用、利润或到账时间。</p>
+</section>
+<section id="intro" aria-labelledby="title-intro">
+<h2 id="title-intro" data-p="1">先用大白话说</h2>
+<p data-p="2" class="lead">这门生意，简单说是帮跨国买卖双方<strong>“把钱安全、清楚地付到对方手里”</strong>，或者帮他们把付款记录、订单和物流对上。比如外国买家买了中国工厂的货，工厂要收到货款、支付工人工资。买家和卖家隔着国家，用的货币、银行和规则可能不同，到账时间、费用和对账都可能麻烦，所以有人愿意为省时间、省事、降低错误付服务费。</p>
+<p data-p="3" class="topic"><strong class="question">为什么不直接找银行？</strong>很多客户本来就可以、也应该比较银行；银行未必慢或贵。中间商只有在合法前提下，确实能让客户更方便、透明或省钱，才有价值。物流公司运货，银行管钱，渠道商找客户，服务商可能帮对账或提供技术；各自分工不一样，不是谁有关系就能随便收钱换钱。</p>
+<p data-p="4" class="topic"><strong class="question">BTC和稳定币又是什么？</strong>BTC像价格上下波动的数字资产；稳定币通常想把价格跟美元等法币保持接近，但不保证永远等于<span class="value">1美元</span>。有BTC的人想换成现金，是另一件事，不自动等于一笔真实外贸货款。中国内地对虚拟币兑换和撮合有明确禁止，不能把“帮BTC换人民币”当成可放心做的项目。香港有自己的制度，但香港牌照不等于内地许可。</p>
+<p data-p="5" class="topic"><strong class="question">他们怎么赚钱？</strong>在允许开展的地方，可能收每笔手续费、软件月费或合法渠道佣金。举个纯假设：一笔<span class="value">100万元</span>的合法服务收<span class="value">0.3%</span>，收入是<span class="value">3000元</span>；银行、合作方和其他直接成本如果是<span class="value">1500元</span>，剩<span class="value">1500元</span>还要付员工、房租、合规费用和税，才是利润。数字只是讲算法，不是实际市场报价；如果客户少或出了损失，也可能亏钱。</p>
+<p data-p="6" class="note">所以先别被“流水大、很赚钱”吸引。关键要问：客户是谁、为什么不用现有银行、谁有资格做、每笔收费多少、扣完所有成本还剩多少。<strong>找不到真实客户和合法路径，就没有可验证的生意。</strong>下面保留详细链路、测算和官方来源。</p>
+<p data-p="7" class="topic"><strong class="question">稳定币在其中可能做什么？</strong>在法律允许、各方服务有资格的境外场景，可以把它想成用于转移价值的数字工具：一端用法币取得稳定币，转到另一端，再按当地规则换回法币。它不是凭空创造人民币，也不自动让最后一步在中国内地合法；换入、转移、换回都要有相应服务、流动性和银行接受。买卖BTC则是把波动的资产卖给愿意出钱的人，价格和手续费影响最后能拿多少；二者不要混为一谈。</p>
+</section>
+<section id="conclusions" aria-labelledby="title-conclusions">
+<h2 id="title-conclusions" data-p="8"><span class="ord">一、</span>先说结论</h2>
+<ol class="points" role="list">
+<li data-p="9"><span class="marker first" aria-hidden="true"></span><span><strong>“BTC合规结成人民币”不能当成现成、普遍合法的业务。</strong>BTC是价格波动大的虚拟资产；稳定币通常参照法币价值，仍有脱锚、发行人、赎回和链上风险；人民币结汇是法币外汇业务。三者不是一回事。</span></li>
+<li data-p="10"><span class="marker">2.</span> <span>中国人民银行等八部门2026年通知明确：境内法币与虚拟货币兑换、币币兑换、中央对手方买卖、撮合等相关业务属非法金融活动，一律严格禁止；境外单位和个人不得以任何形式非法向境内主体提供虚拟货币相关服务。<strong>境外牌照不自动使面向内地的BTC兑人民币链路合规。</strong>不能用虚构贸易单据把币款伪装成货款。</span></li>
+<li data-p="11"><span class="marker">3.</span> <span><strong>香港对法币参照稳定币发行有独立许可制度，<span class="value">2025年8月1日</span>起实施。</strong>发行人牌照只证明对应发行活动的许可，不能代替兑换、支付、托管等可能需要的许可，更不能证明具体跨境产品及内地落地合规。逐主体、逐环节向当地监管、律师与经办银行核实。</span></li>
+<li data-p="12"><span class="marker">4.</span> <span><strong>“很赚钱”目前没有证据。</strong>真正的利润取决于可合法服务的客户、真实交易量、净费率、资金周转、风控和固定成本。大流水或报出的价差不是净利润。先验证需求和合规，再决定是否投入。</span></li>
+</ol>
+</section>
+<section id="trade" aria-labelledby="title-trade">
+<h2 id="title-trade" data-p="13"><span class="ord">二、</span>外贸链路：<span class="subtitle">谁、货、单、钱必须对得上</span></h2>
+<div class="flow" data-p="14"><ol role="list"><li><span>买方下订单并签合同</span></li><li><span class="arr" aria-hidden="true"> → </span><span>卖方采购原料、生产、质检</span></li><li><span class="arr" aria-hidden="true"> → </span><span>货代/承运人安排运输、报关、保险和提单</span></li><li><span class="arr" aria-hidden="true"> → </span><span>买方验货、付款</span></li><li><span class="arr" aria-hidden="true"> → </span><span>银行或获准机构审核、收款、结汇</span></li><li><span class="arr" aria-hidden="true"> → </span><span>卖方对账、纳税、处理退款与争议。</span></li></ol><p><strong>货物流、单证流、资金流需要互相印证，不是只有一笔“打款”。</strong></p></div>
+<p data-p="15"><strong>各方要问清：</strong>买家和最终受益人是谁、在哪个国家、资金来源与付款期限；卖家及实际供货方、账户名、出口资质；渠道商是介绍客户、代理收款还是实际交易对手，佣金谁付、是否持牌；物流商、起运/目的地、承运方式、交货责任和损失风险；银行及服务商是谁、哪一环持何许可。</p>
+<p data-p="16">核对合同/订单、发票、装箱单、报关及运输单据、收付款记录、货物与金额、币种、付款方与合同方、退款路径。第三方付款、金额与货不符、拆分交易、无法解释的高回报或“保证不冻卡”应升级尽调，不用补造单据。<strong>具体材料要求以经办行及现行规则为准。</strong></p>
+</section>
+<section id="models" aria-labelledby="title-models">
+<h2 id="title-models" data-p="17"><span class="ord">三、</span>两种模式，<span class="subtitle">不要混成一条链</span></h2>
+<div class="modes">
+<p data-p="18"><strong>普通外贸：</strong>真实贸易 → 买方通过银行等合规渠道付法币 → 卖方按银行审核和外汇规则收汇、结汇、对账。先比较银行电汇、跨境人民币及合法支付机构的全成本、到账时间、失败率和退款处理。</p>
+<p data-p="19"><strong>在允许的境外辖区：</strong>客户、发行人、兑换/托管/支付服务商按当地许可和银行要求处理稳定币，法币进出、链上转移、赎回和对账均需单独核实。链上转账快不等于法币到账快；客户准入、资金来源审查、流动性、赎回、银行和争议处理仍可能耗时。此模式不表示可面向内地开展被禁止的兑换或撮合。</p>
+</div>
+<p data-p="20"><strong>更稳妥的研究方向：</strong>围绕真实贸易做软件、单证、物流可视化、对账或客户研究；或在具体允许区域为持牌机构提供非受监管支持。是否触及支付、兑换、揽客或代客持币，应先取得当地法律意见；不要自行假设“技术服务”必然免责。</p>
+</section>
+<section id="exchange" aria-labelledby="title-exchange">
+<h2 id="title-exchange" data-p="21"><span class="ord">四、</span>汇率和国际环境</h2>
+<p data-p="22" class="note">中国外汇交易中心页面显示，<strong><span class="value">2026-12-23 09:15</span></strong>美元/人民币中间价为<strong>6.7081</strong>，即<span class="value">1美元</span>对应<span class="value">6.7081元人民币</span>；<strong>这不是银行可成交报价，也不是稳定币或BTC价格。</strong>实际净到账要看银行买卖价差、手续费、中转费、币种和时间。例：<span class="value">10万美元</span>按中间价仅作参考约<span class="value">67.081万元</span>，实际收入会不同。</p>
+<p data-p="23">列出报价时点、报价有效期、客户承担的价格、货币、汇差和全部费用；区分在岸人民币与离岸人民币。稳定币存在相对美元脱锚和赎回差价，BTC价格另有波动，两层风险不能套用中间价。订单与到账之间的汇率风险可讨论合规锁汇/套保，费用及适用性由银行报价，不能把套保当无成本。</p>
+<p data-p="24"><strong>国际形势要按具体走廊跟踪：</strong>交易双方所在地的牌照、资本及外汇限制、制裁/出口管制、银行风险偏好、美元利率与流动性、运价/航线、关税和地缘冲突。政策、汇率和路线变化会影响时效、费用和可服务范围；不同国家不能一概论，开办前逐国核验。</p>
+</section>
+<section id="earnings" aria-labelledby="title-earnings">
+<h2 id="title-earnings" data-p="25"><span class="ord">五、</span>钱怎么赚，怎么算</h2>
+<p data-p="26"><strong>可能收入：</strong>客户服务费、依法可收取的兑换/支付费、技术或订阅费、代理佣金。须区分一次性收入与持续收入，佣金及利益冲突要披露。成本包括获客、渠道分成、银行/支付费、流动性和资金占用、汇差/对冲、链费、合规/KYC/监控、人工、技术、坏账与退款、税费。<strong>禁止把客户资金或本金当收入。</strong></p>
+<p data-p="27" class="scenario"><strong>假设例（不是市场报价，也不是对任何链路合规性的证明）：</strong><br>月合法处理量<span class="value">1000万美元</span>，平均收入<span class="value">0.35%</span>为<span class="value">3.5万美元</span>；变动成本<span class="value">0.15%</span>为<span class="value">1.5万美元</span>，预期损失<span class="value">0.02%</span>为<span class="value">0.2万美元</span>，固定成本<span class="value">2.5万美元</span>，则<strong>税前月经营结果约亏<span class="value">0.7万美元</span>。</strong>若其他假设不变、收入升为<span class="value">0.65%</span>，<strong>税前约赚<span class="value">2.3万美元</span>。</strong>未计算税、重大异常损失及额外资本成本。</p>
+<p data-p="28"><strong>在第一组假设下，</strong>单位贡献率为<span class="value">0.18%</span>，固定成本<span class="value">2.5万美元</span>的<strong>月盈亏平衡量约<span class="value">1389万美元</span>。</strong>小幅压价、交易量不足或一笔损失就能改变结果；应测低/中/高三种量和费率，并向真实客户核实，而不是拿单月峰值外推。</p>
+</section>
+<section id="risks" aria-labelledby="title-risks">
+<h2 id="title-risks" data-p="29"><span class="ord">六、</span>风险与尽调清单</h2>
+<p data-p="30"><strong>先画一张具体交易图：</strong>客户和受益所有人、所在地、货物、资金来源、付款币种、服务商、银行、资金及币的每一步流向、最终收款账户。在每条箭头旁列出谁承担责任、许可依据、合同、费用和退款方式。把此图交给各辖区律师及经办银行书面核实；<strong>不能获得清晰意见或银行可接受路径就不要上线。</strong></p>
+<p data-p="31"><strong>对发行人/服务商：</strong>查监管官网牌照名称、实体、状态和活动范围；核查储备资产与托管、独立披露、赎回条件和费用、钱包/私钥安全、故障应急、制裁与反洗钱措施、资金隔离和破产处置。营销材料或某个牌照号不等于整条业务被批准。</p>
+<p data-p="32"><strong>对贸易与渠道：</strong>抽查客户真实订单、回款时效、退货、物流和报关一致性；确认渠道是否控制客户资金、佣金依据、获客质量及纠纷责任。对账应有银行流水和原始单证，不依赖截图、口头担保或所谓“内部通道”。法律、银行拒绝、账户冻结、欺诈、脱锚和汇率损失都需要安排责任与预案。</p>
+</section>
+<section id="validation" aria-labelledby="title-validation">
+<h2 id="title-validation" data-p="33"><span class="ord">七、</span>下一步：<span class="subtitle">低成本验证，而非先做兑换</span></h2>
+<p data-p="34">选一个贸易品类及明确国家走廊；<strong>访谈<span class="value">5—10家</span>卖家/买家与货代</strong>，记录月交易量、现用渠道、全费用、到账时间、失败/退款和他们愿付多少钱。再询问经办行及当地律师：该主体、客户、产品和资金路径能否做，哪些牌照和单证必要。<strong>拿两家以上合规服务商的书面报价，按同一口径比较。</strong></p>
+<p data-p="35">用保守交易量建三种情景，估算获客成本、留存、固定投入和盈亏平衡；核实客户真实需求后再评估非受监管的软件/对账服务。若合作方承诺高收益却拒绝说明主体、资金来源、牌照范围和银行路径，终止洽谈。<strong>上述是初步研究，不是个案法律或投资意见；法规和银行政策需在实际开展前重新核验。</strong></p>
+</section>
+<section id="sources" aria-labelledby="title-sources">
+<h2 id="title-sources" data-p="36"><span class="ord">八、</span>主要资料<span class="stamp">（检索于2026-12-23）</span></h2>
+<ol class="refs">
+<li><p data-p="37"><strong>中国人民银行等八部门</strong>，《关于进一步防范和处置虚拟货币等相关风险的通知》，银发〔2026〕42号：境内相关业务、境外向境内非法提供服务、人民币稳定币的规定。</p><p data-p="38" class="citation"><a target="_blank" rel="noopener noreferrer" href="https://www.pbc.gov.cn/tiaofasi/144941/3581332/2026020619591971323/index.html">https://www.pbc.gov.cn/tiaofasi/144941/3581332/2026020619591971323/index.html<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></li>
+<li><p data-p="39"><strong>香港金融管理局</strong>：法币参照稳定币发行人监管及指引；发行活动制度自<span class="value">2025-08-01</span>起实施。</p><p data-p="40" class="citation"><a target="_blank" rel="noopener noreferrer" href="https://www.hkma.gov.hk/eng/key-functions/international-financial-centre/stablecoin-issuers/">https://www.hkma.gov.hk/eng/key-functions/international-financial-centre/stablecoin-issuers/<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></li>
+<li><p data-p="41"><strong>香港金管局持牌稳定币发行人登记册</strong>：核验实体及牌照状态；仅涵盖发行，不证明其他活动或内地落地许可。</p><p data-p="42" class="citation"><a target="_blank" rel="noopener noreferrer" href="https://www.hkma.gov.hk/eng/regulatory-resources/registers/register-of-licensed-stablecoin-issuers/">https://www.hkma.gov.hk/eng/regulatory-resources/registers/register-of-licensed-stablecoin-issuers/<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></li>
+<li><p data-p="43"><strong>中国外汇交易中心</strong>：人民币汇率中间价，<span class="value">2026-12-23 09:15</span>页面快照；数值会变化，非成交价。</p><p data-p="44" class="citation"><a target="_blank" rel="noopener noreferrer" href="https://www.chinamoney.com.cn/chinese/bkccpr/">https://www.chinamoney.com.cn/chinese/bkccpr/<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></li>
+<li><p data-p="45"><strong>国家外汇管理局内蒙古分局</strong>所载《货物贸易外汇管理指引》旧版，第三、四条关于真实合法交易背景及银行合理审查。此为2017站内材料，只作原则参考，现行细则与具体材料要求须重新核查。</p><p data-p="46" class="citation"><a target="_blank" rel="noopener noreferrer" href="https://www.safe.gov.cn/neimenggu/file/file/20170728/1e61a37a221040bbbbb2b9e3052c5ac6.pdf">https://www.safe.gov.cn/neimenggu/file/file/20170728/1e61a37a221040bbbbb2b9e3052c5ac6.pdf<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></li>
+</ol>
+</section>
+<section id="cases" aria-labelledby="title-cases">
+<h2 id="title-cases" data-p="47"><span class="ord">九、</span>真实案例：<span class="subtitle">谁在做，钱从哪里来</span><span class="stamp">（2026-12-23核查）</span></h2>
+<p data-p="48"><strong>先讲结论：</strong>公开资料能证明大公司有真实产品和收入，但不能证明你找的某个渠道能合法在内地把BTC换成人民币，也不能证明中间商有同等利润。下面三个不是同一种生意。</p>
+<div class="case"><div data-p="49"><h3><span>例1｜</span>Visa Direct + Inyo Global：</h3><p>Visa在<span class="value">2026年10月15日</span>公告，Inyo是首个把Visa Direct稳定币预融资投入商业运行的服务商。通俗说，支付服务商过去需要预先在资金网络备钱，受银行工作时间约束；现在符合条件的客户可用USDC为跨境付款近实时预融资，再通过Visa Direct进行后续支付。Inyo的平台提供商户接入、反欺诈、收付款等能力。公告所述网络的<em class="pending">覆盖国家数量待核实</em>，但这不等于每个国家都支持同一种稳定币、每个客户都能用，更不等于能在中国内地兑BTC。公告没有披露单笔费用或Inyo利润。</p></div><p data-p="50" class="citation">原文：<a target="_blank" rel="noopener noreferrer" href="https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22851.html">https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22851.html<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></div>
+<div class="case"><div data-p="51"><h3><span>例2｜</span>Stripe Global Payouts：</h3><p>美国站当前公开标价中，向加密钱包进行稳定币打款，每笔<span class="value">0.50美元</span>加金额的<span class="value">0.5%</span>；货币兑换起价<span class="value">0.5%</span>，是否加收视具体交易而定。同页SWIFT OUR列示每笔<span class="value">25美元</span>。比如打<span class="value">1万美元</span>，仅按该稳定币打款条目算是<span class="value">50.50美元</span>；这是客户价格，不是代理净赚<span class="value">50.50美元</span>，也不代表所有地区或内地可用。应拿同一目的地、币种、到账金额、时效及所有费用比较，不能只对比单个手续费。具体条件以合同和页面为准。</p></div><p data-p="52" class="citation">官方报价：<a target="_blank" rel="noopener noreferrer" href="https://stripe.com/zh-us/payouts/pricing">https://stripe.com/zh-us/payouts/pricing<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></div>
+<div class="case"><div data-p="53"><h3><span>例3｜</span>Circle发行USDC：</h3><p>它主要不是小渠道收手续费，而是通过储备资产收入等赚钱。公司2026年第三季度财报列示：平均流通USDC约<span class="value">733亿美元</span>，储备收入<span class="value">6.58亿美元</span>，总收入及储备收入<span class="value">8.65亿美元</span>，分销、交易及其他成本<span class="value">4.12亿美元</span>，持续经营净利润<span class="value">2.26亿美元</span>。其他收入<span class="value">2.07亿美元</span>中包含<span class="value">1.82亿美元</span>ARC代币预售，因此不能把当季全部收入当稳定币支付经常性收入。储备收入同比下降<span class="value">8%</span>，财报称储备回报率同比下降<span class="value">61个基点</span>；利率、分销成本和规模都会影响收益。财报是整个公司的季度数字，不是某一笔贸易的利润。</p></div><p data-p="54" class="citation">财报：<a target="_blank" rel="noopener noreferrer" href="https://s206.q4cdn.com/265218871/files/doc_earnings/2026/q3/earnings-result/3Q26-Earnings-Release.pdf">https://s206.q4cdn.com/265218871/files/doc_earnings/2026/q3/earnings-result/3Q26-Earnings-Release.pdf<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p></div>
+<p data-p="55" class="note"><strong>能确认的边界：</strong>Visa公告未给出客户单笔净利；Stripe给的是标价，不是渠道内部成本；Circle给的是公司整体财务，不是小中间商收入。公开数据不足以给出“一个普通渠道每月实际净赚多少”的可信数字。</p>
+</section>
+<section id="roles" aria-labelledby="title-roles">
+<h2 id="title-roles" data-p="56"><span class="ord">十、</span>落到生意：<span class="subtitle">你到底处在链条的哪一层？</span></h2>
+<div class="roles">
+<p data-p="57"><strong>1）发行人：</strong>发行稳定币、管理储备和赎回，靠储备收入等。门槛是监管、储备、银行与分销网络；Circle的公司利润不能拿来估算个人利润。</p>
+<p data-p="58"><strong>2）支付或结算服务商：</strong>为企业接入、核验、收款、换汇、打款、对账；收入可能来自服务费、汇兑价差及其他合同费用，支出包括合作伙伴费、银行及网络费、合规、设计系统、资金占用和坏账。实际能做什么由服务地区、牌照、银行及产品合同共同决定。</p>
+<p data-p="59"><strong>3）渠道/获客：</strong>把客户介绍给合适的服务商，可能拿合同约定的推广或服务费。要看客户归属、每笔还是一次性、退单扣回、最低量、结算时间和准入要求。仅仅“有客户”不等于自动能收佣，更不等于可代收代付或经手虚拟币。是否需要资质须逐地核实。</p>
+<p data-p="60"><strong>4）外贸服务或软件：</strong>提供真实订单、单证、物流追踪和对账服务，按项目或订阅收费；不经手资金也可能有数据及合同要求。物流、订舱、清关、保险和税费由谁承担，要看贸易术语和合同。真实贸易与币款来源不能混为一谈。</p>
+</div>
+</section>
+<section id="quotes" aria-labelledby="title-quotes">
+<h2 id="title-quotes" data-p="61"><span class="ord">十一、</span>拿一份实际报价<span class="subtitle">来验证“赚不赚”</span></h2>
+<p data-p="62"><strong>请服务商书面列出：</strong>付款人与收款人的登记地和账户地、用途、货物与合同、输入/输出币种、持牌主体和合作银行、支付路径、手续费和汇率锁定时间、收款方实际到账额、最慢到账时间、退款及被拒付责任。把同一条件分别向普通银行和合规服务商询价，比较总成本而不是宣传中的链上转账秒数。</p>
+<p data-p="63"><strong>收入核验要看：</strong>客户收费减去上游通道、银行、FX成本、网络费、退单损失与返佣，才是单笔贡献；再减人员、法务、系统、获客、资金成本和税，才接近净利。公开Stripe价格只是收费一侧，缺少上游成本和客户合同，因此不能推出你的利润。没有真实客户、渠道报价和成本账之前，任何月入数字都只是预测。</p>
+<p data-p="64" class="redflag"><svg class="icon alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.9 3 1.8 20h20.4zM12 9v4.5M12 16.8v.2"/></svg><strong>红旗：</strong>对方只说“有香港牌照所以内地全合规”、保证高收益、不提供正式主体和银行合同、要求个人账户代收代付、让你编造货贸背景或保证不查资金来源。先停止并让相关辖区律师及经办银行核验。</p>
+<p data-p="65" class="citation sfc">香港证监会公开平台名单可核查平台身份；其网页特别提醒“被视作获发牌申请人”并非正式获牌。名单或稳定币发行牌照都不证明某个具体跨境产品覆盖内地。<a target="_blank" rel="noopener noreferrer" href="https://www.sfc.hk/en/Welcome-to-the-Fintech-Contact-Point/Virtual-assets/Virtual-asset-trading-platforms-operators/Lists-of-virtual-asset-trading-platforms">https://www.sfc.hk/en/Welcome-to-the-Fintech-Contact-Point/Virtual-assets/Virtual-asset-trading-platforms-operators/Lists-of-virtual-asset-trading-platforms<svg class="icon external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M13 3h8v8M10 14 20 4"/></svg></a></p>
+<p data-p="66" class="ending">本次尚未找到可独立核实的完整“具体买家—卖家—货物—全部费用—渠道净利润”公开内地BTC兑人民币实单；<strong>不把营销案例或估算冒充实单。</strong></p>
+</section>
+   <footer><a href="#top"><svg class="icon up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></svg>返回顶部</a></footer>
+  </article>
+ </div>
+</main>
+<script>
+(function(){
+  'use strict';
+  const root = document.documentElement;
+  const find = selector => document.querySelector(selector);
+  const fontButton = find('#type');
+  const sizes = find('#type-options');
+  const navButton = find('.chapters');
+  const nav = find('#nav');
+  const links = [...nav.querySelectorAll('a')];
+  const sections = links.map(link => find(link.hash));
+  const progress = find('.progress');
+  const narrow = window.matchMedia('(max-width:920px)');
+  let active = 0, queued = false;
+  function showSize(open){
+    sizes.hidden = !open;
+    fontButton.setAttribute('aria-expanded',String(open));
+  }
+  function showContents(open){
+    nav.classList.toggle('visible',open);
+    navButton.setAttribute('aria-expanded',String(open));
+  }
+  function draw(){
+    queued = false;
+    const range = root.scrollHeight - window.innerHeight;
+    const ratio = range > 0 ? Math.max(0, Math.min(1, window.scrollY/range)) : 0;
+    progress.style.transform = 'scaleX(' + ratio + ')';
+    let index = 0;
+    const bar = find('.toolbar').offsetHeight;
+    for(let i=1;i<sections.length;i++){
+      if(sections[i].getBoundingClientRect().top + parseFloat(getComputedStyle(sections[i]).paddingTop) > bar + Math.min(140,Math.max(95,window.innerHeight*.22))) break;
+      index = i;
+    }
+    if(ratio >= .999) index = sections.length - 1;
+    if(index === active) return;
+    links[active].removeAttribute('aria-current');
+    active = index;
+    links[index].setAttribute('aria-current','location');
+    if(!narrow.matches){
+      const item = links[index].getBoundingClientRect(), bounds = nav.getBoundingClientRect();
+      if(item.top < bounds.top || item.bottom > bounds.bottom) nav.scrollTop += item.top - bounds.top - bounds.height * .46;
+      if(!index) nav.scrollTop = 0;
+    }
+  }
+  function queue(){ if(!queued){ queued=true; requestAnimationFrame(draw); } }
+  fontButton.addEventListener('click',()=>{showContents(false);showSize(sizes.hidden)});
+  sizes.addEventListener('click',e=>{
+    const option = e.target.closest('button');
+    if(!option) return;
+    const anchor = [...document.querySelectorAll('article [data-read], article [data-p]')].find(el=>el.getBoundingClientRect().bottom>90);
+    const before = anchor && anchor.getBoundingClientRect().top;
+    root.dataset.size = option.dataset.size;
+    for (const el of sizes.children) el.setAttribute('aria-pressed',String(el === option));
+    showSize(false);
+    fontButton.focus({preventScroll:true});
+    if(anchor && window.scrollY>find('.cover').offsetHeight) window.scrollBy(0,anchor.getBoundingClientRect().top-before);
+    queue();
+  });
+  navButton.addEventListener('click',()=>{
+    showSize(false);
+    showContents(!nav.classList.contains('visible'));
+    if(nav.classList.contains('visible')){
+      const item = links[active].getBoundingClientRect(), area = nav.getBoundingClientRect();
+      if(item.top<area.top || item.bottom>area.bottom) nav.scrollTop += item.top-area.top-area.height*.4;
+    }
+  });
+  find('button.print').addEventListener('click',()=>{showSize(false);showContents(false);window.print()});
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.sizes')) showSize(false);
+    if(!e.target.closest('.chapters') && (!e.target.closest('#nav') || e.target.closest('a'))) showContents(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key !== 'Escape') return;
+    if(!sizes.hidden) {showSize(false);fontButton.focus()}
+    if(nav.classList.contains('visible')) {showContents(false);navButton.focus()}
+  });
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',()=>{if(!narrow.matches)showContents(false);queue()});
+  window.addEventListener('load',queue);
+  window.addEventListener('pageshow',queue);
+  root.classList.add('js');
+  queue();
+})();
+</script>
+</body>
+</html>
